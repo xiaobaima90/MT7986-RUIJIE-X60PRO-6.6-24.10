@@ -151,11 +151,12 @@ jobs:
         id: load-config
         run: |
           [ -e defconfig/mt7986-ruijie-max.config ] && cp defconfig/mt7986-ruijie-max.config .config
+          ls -la .config
 
       - name: Make Compile Configuration
         id: make-compile-config
         run: |
-          
+          TERM=xterm make defconfig
 
       - name: Download Package
         id: download-package
@@ -312,6 +313,7 @@ jobs:
         id: load-config
         run: |
           [ -e defconfig/mt7986-ruijie-max.config ] && cp defconfig/mt7986-ruijie-max.config .config
+          ls -la .config
 
       - name: Make Compile Configuration
         id: make-compile-config
@@ -349,7 +351,7 @@ jobs:
           echo "# CONFIG_PACKAGE_sing-box-full is not set" >> .config
           echo "# CONFIG_PACKAGE_sing-box-tiny is not set" >> .config
 
-          make defconfig
+          TERM=xterm make defconfig
           grep "CONFIG_TARGET_OPTIMIZATION" .config
           grep "CONFIG_PACKAGE_luci-theme-" .config
 
