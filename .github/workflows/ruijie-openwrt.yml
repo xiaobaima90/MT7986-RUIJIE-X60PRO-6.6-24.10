@@ -155,7 +155,7 @@ jobs:
       - name: Make Compile Configuration
         id: make-compile-config
         run: |
-          make defconfig
+          
 
       - name: Download Package
         id: download-package
@@ -290,18 +290,23 @@ jobs:
             "uci set system.@system[0].zonename='Asia/Shanghai'" \
             "uci set firewall.@defaults[0].flow_offloading='1'" \
             "uci set firewall.@defaults[0].flow_offloading_hw='0'" \
+            "uci set luci.main.mediaurlbase='/luci-static/maofan'" \
             "uci commit network" \
             "uci commit system" \
             "uci commit firewall" \
+            "uci commit luci" \
             "exit 0" > files/etc/uci-defaults/99-custom
           chmod 755 files/etc/uci-defaults/99-custom
 
-          rm -rf package/luci-theme-kucat package/luci-theme-vantage package/luci-theme-argon
-          git clone --depth 1 -b master https://github.com/jerrykuku/luci-theme-argon.git package/luci-theme-argon
+          rm -rf package/luci-theme-kucat package/luci-theme-vantage package/luci-theme-argon package/luci-theme-maofan
+          git clone --depth 1 https://github.com/huladabang/luci-theme-maofan.git package/luci-theme-maofan
 
       - name: Install Feeds
         id: install-feeds
-        run: ./scripts/feeds install -a
+        run: |
+          ./scripts/feeds install -a
+          sed -i 's/luci-theme-argon/luci-theme-maofan/g' feeds/luci/collections/luci/Makefile
+          sed -i 's/luci-theme-bootstrap/luci-theme-maofan/g' feeds/luci/collections/luci/Makefile
 
       - name: Load Configuration
         id: load-config
@@ -320,6 +325,8 @@ jobs:
           sed -i '/CONFIG_PACKAGE_luci-theme-vantage/d' .config
           sed -i '/CONFIG_PACKAGE_luci-app-vantage/d' .config
           sed -i '/CONFIG_PACKAGE_luci-theme-argon/d' .config
+          sed -i '/CONFIG_PACKAGE_luci-app-argon-config/d' .config
+          sed -i '/CONFIG_PACKAGE_luci-theme-maofan/d' .config
           echo 'CONFIG_DEVEL=y' >> .config
           echo 'CONFIG_TARGET_OPTIONS=y' >> .config
           echo 'CONFIG_TARGET_OPTIMIZATION="-O2 -pipe -mcpu=cortex-a53+crypto"' >> .config
@@ -331,7 +338,9 @@ jobs:
           echo "CONFIG_PACKAGE_kmod-tun=y" >> .config
           echo "CONFIG_PACKAGE_luci-app-homeproxy=y" >> .config
           echo "CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y" >> .config
-          echo "CONFIG_PACKAGE_luci-theme-argon=y" >> .config
+          echo "CONFIG_PACKAGE_luci-theme-maofan=y" >> .config
+          echo "# CONFIG_PACKAGE_luci-theme-argon is not set" >> .config
+          echo "# CONFIG_PACKAGE_luci-app-argon-config is not set" >> .config
           echo "# CONFIG_PACKAGE_luci-theme-bootstrap is not set" >> .config
           echo "# CONFIG_PACKAGE_luci-theme-kucat is not set" >> .config
           echo "# CONFIG_PACKAGE_luci-theme-vantage is not set" >> .config
@@ -339,6 +348,7 @@ jobs:
           echo "# CONFIG_PACKAGE_sing-box is not set" >> .config
           echo "# CONFIG_PACKAGE_sing-box-full is not set" >> .config
           echo "# CONFIG_PACKAGE_sing-box-tiny is not set" >> .config
+
           make defconfig
           grep "CONFIG_TARGET_OPTIMIZATION" .config
           grep "CONFIG_PACKAGE_luci-theme-" .config
